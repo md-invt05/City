@@ -1,0 +1,9 @@
+Train meshes:
+Wheel (1) Center: (-50.48, 0.71, 98.00), Extents: (0.49, 0.49, 0.95)
+Wheel Center: (-48.43, 0.71, 98.00), Extents: (0.49, 0.49, 0.95)
+Wheel (1) Center: (-65.90, 0.71, 98.00), Extents: (0.49, 0.49, 0.95)
+Wheel Center: (-63.85, 0.71, 98.00), Extents: (0.49, 0.49, 0.95)
+Wheel (1) Center: (-83.78, 0.71, 98.00), Extents: (0.49, 0.49, 0.95)
+Wheel Center: (-85.83, 0.71, 98.00), Extents: (0.49, 0.49, 0.95)
+Wheel (1) Center: (-68.36, 0.71, 98.00), Extents: (0.49, 0.49, 0.95)
+Wheel Center: (-70.41, 0.71, 98.00), Extents: (0.49, 0.49, 0.95)

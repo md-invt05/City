@@ -1,0 +1,11 @@
+# Preview bounds (Unity units)
+
+Assets/Art/City/Suburban/Models/building-type-a.fbx size=(1.300, 0.834, 1.028) center=(0.000, 0.417, 0.000)
+Assets/Art/Roads/CityRoads/Models/traffic-light.fbx size=(0.118, 0.515, 0.090) center=(0.014, 0.258, 0.000)
+Assets/Art/Vehicles/CarKit/Models/truck.fbx size=(1.500, 1.300, 2.950) center=(0.000, 0.650, -0.025)
+Assets/Art/Vehicles/Polyeler/Simple Train Pack/Prefabs/Train/Train_Type A.prefab size=(2.664, 4.648, 122.158) center=(0.000, 2.251, -0.165)
+Assets/Art/Characters/Hodaart/HodaartLowPolyCharacterCollection3/Prefabs/Character 01.prefab size=(1.872, 2.096, 2.024) center=(0.000, 0.829, 1.012)
+Assets/Art/Interior/DIABULUSKIRA/Prefabs/Wardrobe.prefab size=(1.030, 1.801, 1.010) center=(-0.001, 0.901, 0.245)
+Assets/Art/Construction/Crane/source/grua_sketchfab.fbx size=(11.360, 21.996, 1.455) center=(0.622, 0.993, 0.000)
+Assets/Art/Construction/Demolition/TrackedBulldozer.glb size=(3.860, 3.090, 5.450) center=(0.000, 1.545, 0.205)
+Assets/Art/Construction/Demolition/HighReachDemolitionExcavator.glb size=(4.200, 13.600, 7.836) center=(0.000, 6.800, 1.324)

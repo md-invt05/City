@@ -6,6 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/P06_07_DynamicCity.unity
+    guid: 761909b38e3c9a546a88bba4513ac2fc
+  - enabled: 1
+    path: Assets/Scenes/P04_05_City.unity
+    guid: 63eff6047954d7a43a32d074fb04396b
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
