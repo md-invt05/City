@@ -16,7 +16,9 @@ namespace CityLab
     {
         [SerializeField] InputActionAsset actions;
         InputActionAsset instance;
-        InputAction move, look, sprint;
+        InputAction move, look, sprint, interact;
+        public bool Suspended { get; set; }
+        public bool InteractPressed => !Suspended && Captured && Application.isFocused && interact != null && interact.WasPressedThisFrame();
         public bool Captured { get; private set; }
         public void Configure(InputActionAsset source) => actions = source;
 
@@ -28,19 +30,21 @@ namespace CityLab
             move = map.FindAction("Move", true);
             look = map.FindAction("Look", true);
             sprint = map.FindAction("Sprint", true);
+            interact = map.FindAction("Interact", false);
             map.Enable();
         }
 
         void Start() => SetCapture(true);
         void Update()
         {
+            if (Suspended) return;
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) SetCapture(false);
             else if (!Captured && Mouse.current?.leftButton.wasPressedThisFrame == true) SetCapture(true);
         }
 
         public CityInputFrame Read()
         {
-            if (!Captured || !Application.isFocused || !instance) return default;
+            if (Suspended || !Captured || !Application.isFocused || !instance) return default;
             return new CityInputFrame {
                 Move = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1),
                 Look = look.ReadValue<Vector2>(), Sprint = sprint.IsPressed(),

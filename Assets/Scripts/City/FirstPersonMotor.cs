@@ -42,5 +42,10 @@ namespace CityLab
             verticalSpeed = 0;
             body.enabled = true;
         }
+        public void SetRespawn(Vector3 position, Quaternion rotation)
+        {
+            spawn = position;
+            spawnRotation = rotation;
+        }
     }
 }

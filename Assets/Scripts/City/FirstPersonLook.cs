@@ -10,6 +10,11 @@ namespace CityLab
         CityInputReader input;
         float pitch;
         public void Configure(Transform cameraTransform) => view = cameraTransform;
+        public void ResetPitch()
+        {
+            pitch = 0;
+            if (view) view.localRotation = Quaternion.identity;
+        }
         void Awake() => input = GetComponent<CityInputReader>();
         void LateUpdate()
         {

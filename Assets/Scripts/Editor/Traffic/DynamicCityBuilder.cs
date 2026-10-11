@@ -10,7 +10,7 @@ namespace CityLab.Editor
 {
     public static class DynamicCityBuilder
     {
-        public const string ScenePath="Assets/Scenes/P06_07_DynamicCity.unity";
+        public const string ScenePath="Assets/Scenes/MainCity.unity";
         public const string Prefabs="Assets/Prefabs/DynamicCity";
         static readonly Vector3[] Directions={Vector3.right,Vector3.forward,Vector3.left,Vector3.back};
         static GameObject Node(string name,Transform parent=null)=>CityPrefabFactory.Node(name,parent);
@@ -25,7 +25,7 @@ namespace CityLab.Editor
         public static void RequireScene()
         {
             if(EditorApplication.isPlaying||EditorApplication.isCompiling)throw new InvalidOperationException("Edit mode required");
-            if(EditorSceneManager.GetActiveScene().path!=ScenePath)throw new InvalidOperationException("Open P06_07_DynamicCity first");
+            if(EditorSceneManager.GetActiveScene().path!=ScenePath)throw new InvalidOperationException("Open MainCity first");
         }
         public static void Save(string stage)
         {
