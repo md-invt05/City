@@ -80,13 +80,15 @@ namespace CityLab.Editor
         }
         IEnumerator Start()
         {
-            Application.runInBackground=true;Directory.CreateDirectory("Documentation/P08_09");yield return null;
+            Application.runInBackground=true;yield return null;
             bool quick=SessionState.GetBool("Lab.Quick",false);SessionState.SetBool("Lab.Quick",false);
             session=SceneTransitionService.Instance;motor=session.Player;motor.ExternalSimulation=true;
             motor.GetComponent<FirstPersonLook>().enabled=false;motor.GetComponent<CityInputReader>().SetCapture(false);
             view=motor.GetComponentInChildren<Camera>();interaction=motor.GetComponent<PlayerInteraction>();pickup=motor.GetComponent<PlayerPickup>();
             var root=session.Current.transform;var items=root.GetComponentsInChildren<PickupObject>();
-            Check(items.Length==24,"Exactly 24 portable objects");
+            var entrance=root.GetComponentsInChildren<CityLab.Interior.DoorController>().FirstOrDefault(d=>d.name=="DoorPivot");
+            string output=entrance?"Documentation/P10_11":"Documentation/P08_09";Directory.CreateDirectory(output);
+            Check(items.Length==(entrance?27:24),"Expected portable-object count: "+items.Length);
             Check(root.GetComponentsInChildren<MovableFurniture>().Count(f=>f.GetComponent<Rigidbody>().mass==25)==2&&root.GetComponentsInChildren<MovableFurniture>().Count(f=>f.GetComponent<Rigidbody>().mass==7)==4,"Only 2 tables and 4 chairs have movable-furniture bodies");
             Check(root.GetComponentsInChildren<Transform>().All(t=>GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject)==0),"No Missing Scripts");
             Check(root.GetComponentsInChildren<Renderer>().All(r=>r.sharedMaterials.All(m=>m))&&root.GetComponentsInChildren<MeshFilter>().All(m=>m.sharedMesh),"No empty materials or missing meshes");
@@ -94,10 +96,20 @@ namespace CityLab.Editor
             Check(items.All(i=>i.transform.position.y>-.08f),"All objects settle above floor");
             // Visit each functional area using the same motor as normal input.
             motor.Teleport(offset+new Vector3(-10,.05f,-6),Quaternion.identity);
-            if(!quick)foreach(var point in new[]{new Vector3(-10,0,-5),new Vector3(0,0,-5),Vector3.zero,new Vector3(-2,0,0),new Vector3(-2,0,6),new Vector3(9,0,6),new Vector3(10,0,3),new Vector3(7,0,3),new Vector3(7,0,-6)})yield return Walk(point);
+            if(entrance)
+            {
+                view.transform.LookAt(entrance.GetComponent<BoxCollider>().bounds.center);Physics.SyncTransforms();interaction.Interact();
+                // Arrival is near the swing sector. Make room by walking, not teleporting through the leaf.
+                for(int i=0;i<6;i++){motor.Step(new CityInputFrame{Move=Vector2.down},.02f);yield return new WaitForFixedUpdate();}
+                yield return new WaitForSeconds(1.5f);
+                Check(entrance.IsOpen,"Open vestibule door through E before walking");
+                if(!quick){yield return Walk(new Vector3(-10,0,-3.7f));yield return Walk(new Vector3(-8,0,-3.7f));yield return Walk(new Vector3(-8,0,-3));yield return Walk(new Vector3(0,0,-3));}
+            }
+            if(!quick)foreach(var point in entrance?new[]{Vector3.zero,new Vector3(-2,0,0),new Vector3(-2,0,6),new Vector3(9,0,6),new Vector3(10,0,3),new Vector3(7,0,3),new Vector3(7,0,-6)}:new[]{new Vector3(-10,0,-5),new Vector3(0,0,-5),Vector3.zero,new Vector3(-2,0,0),new Vector3(-2,0,6),new Vector3(9,0,6),new Vector3(10,0,3),new Vector3(7,0,3),new Vector3(7,0,-6)})yield return Walk(point);
             int[] ids={0,13,18,20};
             foreach(int id in ids)
             {
+                if(id==13&&entrance){root.GetComponentInChildren<CityLab.Interior.CabinetController>().SetOpen(true);yield return new WaitForSeconds(1.2f);}
                 var item=items.Single(i=>i.name=="Pickup_"+id.ToString("00"));Vector3 p=item.transform.position;
                 Vector3 stand=id==13||id==18?p+Vector3.left*1.6f:p+Vector3.back*1.65f;stand.y=.05f;
                 yield return Grab(item,stand);
@@ -105,7 +117,7 @@ namespace CityLab.Editor
                 yield return new WaitForSeconds(.3f);
                 Check(item.GetComponentsInChildren<Collider>().All(c=>!Physics.GetIgnoreCollision(c,motor.Body)),"Restore player collisions "+item.name);
             }
-            if(quick){File.WriteAllText("Documentation/P08_09/ReachDiagnostics.md",string.Join("\n\n",results));EditorApplication.isPlaying=false;yield break;}
+            if(quick){File.WriteAllText(output+"/ReachDiagnostics.md",string.Join("\n\n",results));EditorApplication.isPlaying=false;yield break;}
             var wallItem=items.Single(i=>i.name=="Pickup_20");
             Vector3 wallStand=wallItem.transform.position+Vector3.back*1.7f;wallStand.y=.05f;
             yield return Grab(wallItem,wallStand);
@@ -130,8 +142,8 @@ namespace CityLab.Editor
             interaction.Interact();Check(!lightSwitch.IsOn&&lightSwitch.lights.All(l=>!l.enabled),"E switches main lights off");
             interaction.Interact();Check(lightSwitch.IsOn&&lightSwitch.lights.All(l=>l.enabled),"E switches main lights on");
             motor.Teleport(offset+new Vector3(-1,.05f,-8),Quaternion.identity);view.transform.LookAt(offset+new Vector3(3,1.3f,4));
-            yield return new WaitForSeconds(.5f);CityValidation.Capture(view,"Documentation/P08_09/Lighting_ON.png");
-            lightSwitch.SetState(false);yield return new WaitForSeconds(.5f);CityValidation.Capture(view,"Documentation/P08_09/Lighting_OFF.png");
+            yield return new WaitForSeconds(.5f);CityValidation.Capture(view,output+"/Lighting_ON.png");
+            lightSwitch.SetState(false);yield return new WaitForSeconds(.5f);CityValidation.Capture(view,output+"/Lighting_OFF.png");
             // No carried object may cross scenes; released objects retain location and switch state.
             var transferItem=items.Single(i=>i.name=="Pickup_21");Vector3 transferStand=transferItem.transform.position+Vector3.back*1.7f;transferStand.y=.05f;
             yield return Grab(transferItem,transferStand);
@@ -158,7 +170,7 @@ namespace CityLab.Editor
             while(Time.realtimeSinceStartup<deadlineFrames){yield return null;float now=Time.realtimeSinceStartup;frames.Add(now-last);last=now;}
             view.targetTexture=old;RenderTexture.ReleaseTemporary(rt);frames.Sort();
             results.Add("Performance: 1920x1080 player camera rendered to texture in Editor; "+(1/frames.Average()).ToString("F1",CultureInfo.InvariantCulture)+" average FPS; p95 "+(frames[(int)(frames.Count*.95f)]*1000).ToString("F1",CultureInfo.InvariantCulture)+" ms; "+frames.Count+" samples. Not a standalone-build benchmark.");
-            File.WriteAllText("Documentation/P08_09/FinalChecks.md","# Laboratory acceptance\n\n"+string.Join("\n\n",results)+"\n\nFailures: "+failures);
+            File.WriteAllText(output+"/FinalChecks.md","# Laboratory acceptance\n\n"+string.Join("\n\n",results)+"\n\nFailures: "+failures);
             if(failures==0)Debug.Log("LAB_FINAL_CHECK PASS");else Debug.LogError("LAB_FINAL_CHECK failures="+failures);
             EditorApplication.isPlaying=false;
         }

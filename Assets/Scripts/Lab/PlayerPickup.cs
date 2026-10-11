@@ -13,8 +13,8 @@ namespace CityLab.Lab
         void Awake() { view = GetComponentInChildren<Camera>().transform; player = GetComponent<CharacterController>(); }
         public bool Take(PickupObject item)
         {
-            if (Held || !item || item.Body.isKinematic || item.Body.mass > 3.1f) return false;
-            Held = item; ReleaseBlocked = false; var body = item.Body; damping = body.linearDamping; angularDamping = body.angularDamping; gravity = body.useGravity; collisionMode = body.collisionDetectionMode;
+            if (Held || !item || !item.CanPickup || item.IsHeld || item.Body.isKinematic || item.Body.mass > 3.1f) return false;
+            Held = item; item.IsHeld = true; ReleaseBlocked = false; var body = item.Body; damping = body.linearDamping; angularDamping = body.angularDamping; gravity = body.useGravity; collisionMode = body.collisionDetectionMode;
             body.useGravity = false; body.linearDamping = 6; body.angularDamping = 8; body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             foreach (var collider in item.GetComponentsInChildren<Collider>()) { bool old = Physics.GetIgnoreCollision(collider, player); ignored.Add((collider, old)); Physics.IgnoreCollision(collider, player, true); }
             return true;
@@ -38,7 +38,7 @@ namespace CityLab.Lab
                 { ReleaseBlocked = true; return false; }
             var body = Held.Body; body.useGravity = gravity; body.linearDamping = damping; body.angularDamping = angularDamping; body.collisionDetectionMode = collisionMode;
             foreach (var pair in ignored) if (pair.collider) Physics.IgnoreCollision(pair.collider, player, pair.ignored);
-            ignored.Clear(); Held = null; ReleaseBlocked = false; return true;
+            ignored.Clear(); Held.IsHeld = false; Held = null; ReleaseBlocked = false; return true;
         }
     }
 }

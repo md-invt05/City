@@ -1,0 +1,5 @@
+newmtl FanGrey
+Kd 0.5882 0.5882 0.5882
+
+newmtl FanBlack
+Kd 0.0588 0.0588 0.0588

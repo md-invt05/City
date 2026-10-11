@@ -5,8 +5,10 @@ namespace CityLab.Lab
     public sealed class PickupObject : MonoBehaviour, IInteractable
     {
         public string displayName = "Учебный предмет";
-        public string Prompt => "E — взять: " + displayName;
+        public bool IsHeld { get; internal set; }
+        public bool CanPickup => CityLab.Interior.CabinetController.AllowsPickup(this);
+        public string Prompt => CanPickup ? "E — взять: " + displayName : "Сначала откройте шкаф";
         public Rigidbody Body => GetComponent<Rigidbody>();
-        public void Interact(PlayerInteraction player) => player.GetComponent<PlayerPickup>().Take(this);
+        public void Interact(PlayerInteraction player) { if (CanPickup) player.GetComponent<PlayerPickup>().Take(this); }
     }
 }
