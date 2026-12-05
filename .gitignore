@@ -112,3 +112,19 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local agent data, downloaded source archives and editor-machine settings
+/.codex/
+/SourceAssets/
+/Assets/_SourceArchives/
+/Assets/_SourceArchives.meta
+/ProjectSettings/McpUnitySettings.json
+/ProjectSettings/SceneTemplateSettings.json
+
+# Keep only portable reference checkpoints; intermediate working copies stay local.
+/Assets/Scenes/Backups/*.unity
+/Assets/Scenes/Backups/*.unity.meta
+!/Assets/Scenes/Backups/P12_16_BeforeConstruction.unity
+!/Assets/Scenes/Backups/P12_16_BeforeConstruction.unity.meta
+!/Assets/Scenes/Backups/EngineInspection_Verified_20261019_212943.unity
+!/Assets/Scenes/Backups/EngineInspection_Verified_20261019_212943.unity.meta

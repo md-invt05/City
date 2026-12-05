@@ -10,6 +10,10 @@ namespace CityLab
         CityInputReader input;
         float pitch;
         public void Configure(Transform cameraTransform) => view = cameraTransform;
+        public void SynchronizePitchFromView()
+        {
+            if(view)pitch=Mathf.Clamp(Mathf.DeltaAngle(0,view.localEulerAngles.x),-85,85);
+        }
         public void ResetPitch()
         {
             pitch = 0;

@@ -25,6 +25,7 @@ namespace CityLab.Lab
         }
         public bool TryTravel(string destination)
         {
+            if(CityLab.EngineInspection.EngineInspectionSession.Current)return false;
             if (Busy || Time.unscaledTime < cooldownUntil || destination == Current.gameObject.scene.name) return false;
             if (!Application.CanStreamedLevelBeLoaded(destination)) { Message = "Локация недоступна"; return false; }
             var pickup = Player.GetComponent<PlayerPickup>();
